@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartella Clinica - Cardiologia Interventistica</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --primary-hover: #0b5ed7;
+            --secondary-color: #6c757d;
+            --border-color: #dee2e6;
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --error-color: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 25px;
+        }
+
+        fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 25px;
+            background-color: #fafafa;
+        }
+
+        legend {
+            font-weight: bold;
+            color: var(--primary-color);
+            background: #fff;
+            padding: 0 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+        }
+
+        .form-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 0 0 48%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+        }
+
+        .checkbox-group, .subtype-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .subsection-title {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #ccc;
+            display: inline-block;
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group-material {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+
+        .form-group-material input {
+            width: 60px;
+            text-align: right;
+        }
+
+        .etichetta-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .etichetta-row input {
+            flex: 1;
+        }
+
+        .btn-remove {
+            background: #ff4d4f;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-remove:hover {
+            background: #ff7875;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--secondary-color);
+            color: var(--secondary-color);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .status-message {
+            padding: 10px;
+            margin-top: 15px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .status-success {
+            display: block;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            display: block;
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .error-text {
+            color: var(--error-color);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .type-container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 15px;
+            }
+
+            .form-group {
+                flex: 0 0 100%;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .type-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .actions {
+                flex-direction: column-reverse;
+            }
+
+            .btn {
+                width: 100%;
+                padding: 14px;
+                font-size: 17px;
+            }
+
+            input[type="text"],
+            input[type="number"],
+            input[type="date"] {
+                padding: 12px;
+                font-size: 16px; /* evita zoom automatico su iOS */
+            }
+
+            .etichetta-row {
+                flex-wrap: wrap;
+            }
+
+            .etichetta-row input {
+                min-width: 0;
+            }
+
+            .materials-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Generazione Cartella Clinica</h1>
+
+        <form id="cartellaForm">
+            <!-- SEZIONE 1: INTESTAZIONE -->
+            <fieldset>
+                <legend>Dati Procedura</legend>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dataProcedura">Data:*</label>
+                        <input type="date" id="dataProcedura" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="numCartella">N° Cartella Clinica:*</label>
+                        <input type="text" id="numCartella" required placeholder="Inserisci il numero..">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="numProtInt">N° Prot. Int.:*</label>
+                        <input type="number" id="numProtInt" required placeholder="Solo numeri..">
+                    </div>
+                    <div class="form-group">
+                        <label for="operatore">Operatore:*</label>
+                        <input type="text" id="operatore" required placeholder="Dr./Prof. Nome Cognome">
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- SEZIONE 2: TIPO DI PROCEDURA -->
+            <fieldset id="tipoProceduraSet">
+                <legend>Tipo di Procedura</legend>
+                <div class="type-container">
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="chkPacemaker" value="PACEMAKER"> PACEMAKER</label>
+                        <label><input type="checkbox" id="chkDefibrillatore" value="DEFIBRILLATORE"> DEFIBRILLATORE</label>
+                    </div>
+                    <div class="subtype-group">
+                        <label><input type="radio" name="sottotipo" value="MONOCAMERALE"> MONOCAMERALE</label>
+                        <label><input type="radio" name="sottotipo" value="BICAMERALE"> BICAMERALE</label>
+                        <label><input type="radio" name="sottotipo" value="BIVENTRICOLARE"> BIVENTRICOLARE</label>
+                        <label><input type="radio" name="sottotipo" value="BIVENTRICOLARE ICD H.M."> BIVENTRICOLARE ICD H.M.</label>
+                    </div>
+                </div>
+                <div id="tipoProceduraError" class="error-text"></div>
+            </fieldset>
+
+            <!-- SEZIONE 3: MATERIALI -->
+            <fieldset>
+                <legend>Materiali</legend>
+                <h3 class="subsection-title">Introduttori e Varie</h3>
+                <div class="materials-grid">
+                    <div class="form-group-material">
+                        <label for="qtaKitEmo">KIT EMO</label>
+                        <input type="number" id="qtaKitEmo" min="0" value="0">
+                    </div>
+                    <div class="form-group-material">
+                        <label for="qtaIntrPAway">INTR P.AWAY</label>
+                        <input type="number" id="qtaIntrPAway" min="0" value="0">
+                    </div>
+                    <div class="form-group-material">
+                        <label for="qtaAgoBraun">AGO BRAUN</label>
+                        <input type="number" id="qtaAgoBraun" min="0" value="0">
+                    </div>
+                    <div class="form-group-material">
+                        <label for="qtaCavoSoglia">CAVO SOGLIA</label>
+                        <input type="number" id="qtaCavoSoglia" min="0" value="0">
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- SEZIONE 4: ETICHETTE / PRODOTTO-LOTTO -->
+            <fieldset>
+                <legend>Etichette (Prodotto / Lotto)</legend>
+                <div id="etichetteContainer"></div>
+                <button type="button" id="btnAddEtichetta" class="btn btn-secondary">+ Aggiungi Etichetta</button>
+            </fieldset>
+
+            <!-- BOTTONI AZIONE -->
+            <div class="actions">
+                <button type="button" id="btnClear" class="btn btn-outline">Svuota Form</button>
+                <button type="submit" id="btnGenerate" class="btn btn-primary">Genera PDF</button>
+            </div>
+
+            <div id="statusMessage" class="status-message"></div>
+        </form>
+    </div>
+
+    <script>
+        // ── Imposta la data odierna di default ──────────────────────────────
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('dataProcedura').value = new Date().toISOString().split('T')[0];
+        });
+
+        // ── Gestione Etichette dinamiche ────────────────────────────────────
+        const btnAddEtichetta = document.getElementById('btnAddEtichetta');
+        const etichetteContainer = document.getElementById('etichetteContainer');
+
+        function createEtichettaRow() {
+            const row = document.createElement('div');
+            row.className = 'etichetta-row';
+
+            const inputProdotto = document.createElement('input');
+            inputProdotto.type = 'text';
+            inputProdotto.placeholder = 'Prodotto (es: DEF RIVACOR DR)';
+            inputProdotto.className = 'val-prodotto';
+
+            const inputLotto = document.createElement('input');
+            inputLotto.type = 'text';
+            inputLotto.placeholder = 'Lotto (es: 88791340)';
+            inputLotto.className = 'val-lotto';
+
+            const btnRemove = document.createElement('button');
+            btnRemove.type = 'button';
+            btnRemove.className = 'btn-remove';
+            btnRemove.textContent = '❌';
+            btnRemove.onclick = () => row.remove();
+
+            row.appendChild(inputProdotto);
+            row.appendChild(inputLotto);
+            row.appendChild(btnRemove);
+
+            return row;
+        }
+
+        etichetteContainer.appendChild(createEtichettaRow());
+
+        btnAddEtichetta.addEventListener('click', () => {
+            etichetteContainer.appendChild(createEtichettaRow());
+        });
+
+        // ── Pulisci form ────────────────────────────────────────────────────
+        document.getElementById('btnClear').addEventListener('click', () => {
+            document.getElementById('cartellaForm').reset();
+            document.getElementById('dataProcedura').value = new Date().toISOString().split('T')[0];
+            etichetteContainer.innerHTML = '';
+            etichetteContainer.appendChild(createEtichettaRow());
+            showMessage('', 'none');
+        });
+
+        // ── Utility messaggi ────────────────────────────────────────────────
+        function showMessage(msg, type) {
+            const el = document.getElementById('statusMessage');
+            el.textContent = msg;
+            el.className = 'status-message';
+            if (type === 'success') {
+                el.classList.add('status-success');
+            } else if (type === 'error') {
+                el.classList.add('status-error');
+            } else {
+                el.style.display = 'none';
+            }
+        }
+
+        // ── Generazione PDF ─────────────────────────────────────────────────
+        function generateAndDownloadPDF(data, filename) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+            doc.setFont("times", "normal");
+            doc.setFontSize(11);
+
+            const marginX = 20;
+            let currentY = 20;
+
+            // 1. INTESTAZIONE LABORATORIO
+            doc.setFont("times", "italic");
+            doc.setFontSize(14);
+            doc.text("Laboratorio di Aritmologia", 190, currentY, { align: "right" });
+            currentY += 6;
+            doc.setFontSize(12);
+            doc.text('Casa di Cura "Villa dei Fiori" - Acerra (NA)', 190, currentY, { align: "right" });
+            currentY += 15;
+
+            // 2. DATI PROCEDURA
+            doc.setFont("times", "normal");
+            doc.setFontSize(11);
+
+            let dateStr = data.data;
+            if (dateStr && dateStr.includes('-')) {
+                const parts = dateStr.split('-');
+                dateStr = `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+
+            doc.text(`DATA:  ${dateStr}`, marginX, currentY);
+            doc.text(`N° CARTELLA CLINICA:  ${data.numCartella}`, marginX + 80, currentY);
+            currentY += 10;
+            doc.text(`N° PROT. INT.:  ${data.numProtInt}`, marginX, currentY);
+            doc.text(`OPERATORE:  ${data.operatore}`, marginX + 80, currentY);
+            currentY += 15;
+
+            doc.line(marginX, currentY - 5, 190, currentY - 5);
+
+            // 3. TIPO DI PROCEDURA
+            doc.setFont("times", "bold");
+            doc.text("Tipo di Procedura:", marginX, currentY);
+            doc.setFont("times", "normal");
+            currentY += 8;
+
+            const renderCheck = (isChecked, label, x, y) => {
+                const box = isChecked ? "[ X ]" : "[   ]";
+                doc.text(`${box}  ${label}`, x, y);
+            };
+
+            renderCheck(data.tipoProcedura.pacemaker, "PACEMAKER", marginX, currentY);
+            renderCheck(data.tipoProcedura.sottotipo === 'MONOCAMERALE', "MONOCAMERALE", marginX + 50, currentY);
+            currentY += 6;
+            renderCheck(data.tipoProcedura.defibrillatore, "DEFIBRILLATORE", marginX, currentY);
+            renderCheck(data.tipoProcedura.sottotipo === 'BICAMERALE', "BICAMERALE", marginX + 50, currentY);
+            currentY += 6;
+            renderCheck(data.tipoProcedura.sottotipo === 'BIVENTRICOLARE', "BIVENTRICOLARE", marginX + 50, currentY);
+            currentY += 6;
+            renderCheck(data.tipoProcedura.sottotipo === 'BIVENTRICOLARE ICD H.M.', "BIVENTRICOLARE ICD H.M.", marginX + 50, currentY);
+            currentY += 15;
+
+            doc.line(marginX, currentY - 5, 190, currentY - 5);
+
+            // 4. MATERIALI
+            doc.setFont("times", "bold");
+            doc.text("MATERIALI:", marginX, currentY);
+            doc.setFont("times", "normal");
+            currentY += 8;
+
+            let hasMateriali = false;
+            const filtered = data.materials.introduttori.filter(item => item.qta > 0);
+            if (filtered.length > 0) {
+                hasMateriali = true;
+                renderCheck(true, "Introduttori e Varie", marginX, currentY);
+                currentY += 6;
+                filtered.forEach(item => {
+                    doc.text(`${item.qta} x ${item.label}`, marginX + 10, currentY);
+                    currentY += 6;
+                });
+            }
+
+            if (!hasMateriali) {
+                doc.text("Nessun materiale selezionato.", marginX, currentY);
+                currentY += 6;
+            }
+
+            currentY += 10;
+            doc.line(marginX, currentY - 5, 190, currentY - 5);
+
+            // 5. ETICHETTE
+            if (data.etichette && data.etichette.length > 0) {
+                data.etichette.forEach((et, index) => {
+                    if (currentY > 270) {
+                        doc.addPage();
+                        currentY = 20;
+                    }
+                    let etStr = `${index + 1} Prodotto: ${et.prod}  -  Lotto: ${et.lotto}`;
+                    if (!et.prod) etStr = `${index + 1} Lotto: ${et.lotto}`;
+                    if (!et.lotto) etStr = `${index + 1} Prodotto: ${et.prod}`;
+                    doc.text(etStr, marginX, currentY);
+                    currentY += 7;
+                });
+            }
+
+            // 6. FIRMA
+            if (currentY > 240) {
+                doc.addPage();
+                currentY = 20;
+            } else {
+                currentY = 250;
+            }
+
+            doc.setFont("times", "italic");
+            doc.text("Firma Medico Operatore o Resp. di Sala", 190, currentY, { align: "right" });
+            currentY += 10;
+            doc.line(120, currentY, 190, currentY);
+
+            doc.save(filename);
+        }
+
+        // ── Submit form ─────────────────────────────────────────────────────
+        document.getElementById('cartellaForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            showMessage('', 'none');
+
+            const dataInput = document.getElementById('dataProcedura').value;
+            const numCartella = document.getElementById('numCartella').value.trim();
+            const numProtInt = document.getElementById('numProtInt').value.trim();
+            const operatore = document.getElementById('operatore').value.trim();
+
+            const chkPacemaker = document.getElementById('chkPacemaker').checked;
+            const chkDefrib = document.getElementById('chkDefibrillatore').checked;
+
+            if (!chkPacemaker && !chkDefrib) {
+                showMessage('Selezionare almeno un tipo di procedura (PACEMAKER o DEFIBRILLATORE).', 'error');
+                return;
+            }
+
+            const sottotipoEl = document.querySelector('input[name="sottotipo"]:checked');
+            const sottotipo = sottotipoEl ? sottotipoEl.value : null;
+
+            const materials = {
+                introduttori: [
+                    { label: 'KIT EMO',      qta: parseInt(document.getElementById('qtaKitEmo').value)    || 0 },
+                    { label: 'INTR P.AWAY',  qta: parseInt(document.getElementById('qtaIntrPAway').value) || 0 },
+                    { label: 'AGO BRAUN',    qta: parseInt(document.getElementById('qtaAgoBraun').value)  || 0 },
+                    { label: 'CAVO SOGLIA',  qta: parseInt(document.getElementById('qtaCavoSoglia').value)|| 0 }
+                ]
+            };
+
+            const etichette = [];
+            document.querySelectorAll('.etichetta-row').forEach(row => {
+                const prod = row.querySelector('.val-prodotto').value.trim();
+                const lotto = row.querySelector('.val-lotto').value.trim();
+                if (prod || lotto) etichette.push({ prod, lotto });
+            });
+
+            const formData = {
+                data: dataInput,
+                numCartella,
+                numProtInt,
+                operatore,
+                tipoProcedura: { pacemaker: chkPacemaker, defibrillatore: chkDefrib, sottotipo },
+                materials,
+                etichette
+            };
+
+            try {
+                const defaultFileName = `Cartella_Clinica_${numCartella.replace(/[^a-zA-Z0-9]/g, '_')}_${dataInput}.pdf`;
+                generateAndDownloadPDF(formData, defaultFileName);
+                showMessage('PDF generato e scaricato con successo.', 'success');
+            } catch (err) {
+                showMessage(`Errore nella generazione: ${err.message}`, 'error');
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+
+</html>
